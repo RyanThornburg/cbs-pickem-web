@@ -6,7 +6,7 @@ import {
 } from "../../../../types";
 import { fetchGameDetails } from "../../../../data/GetGameDetails";
 import { poll } from "../../../../../api/pickemApi";
-import { isLiveStatus } from "../../utils/scoreboardUtils";
+import { conversionLabel, isLiveStatus } from "../../utils/scoreboardUtils";
 import { useCurrentWeek } from "../../../CurrentWeekContext";
 import { TeamLogo } from "../../../shared/TeamLogo";
 import { STAT_BAR_COLORS, teamStatRows } from "../../utils/teamStats";
@@ -116,6 +116,7 @@ const ScoringPlays = ({ game }: { game: Game }) => {
             play.team_id === game.home_team.id
               ? game.home_team.abbr
               : game.away_team.abbr;
+          const tryLabel = conversionLabel(play.conversion);
           return (
             <Fragment key={i}>
               <div className={styles.playClock}>
@@ -123,7 +124,15 @@ const ScoringPlays = ({ game }: { game: Game }) => {
                 {play.clock ?? ""}
               </div>
               <TeamLogo abbr={abbr} size={16} />
-              <div className={styles.shrink}>{play.description}</div>
+              <div className={styles.shrink}>
+                {play.description}
+                {tryLabel && (
+                  <>
+                    {" "}
+                    <span className={styles.playTry}>{tryLabel}</span>
+                  </>
+                )}
+              </div>
               <div className={styles.playScore}>
                 {play.away_score}–{play.home_score}
               </div>

@@ -124,6 +124,19 @@
   white-space: nowrap;
 }
 
+/* The try after a touchdown, only when it wasn't a made kick ("XP missed",
+   "2-pt good"). Ink, not red or green: those mean pick state here. */
+.playTry {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--gray-200);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .playScore {
   color: var(--text-muted);
   white-space: nowrap;

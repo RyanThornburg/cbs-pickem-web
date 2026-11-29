@@ -1,4 +1,9 @@
-import { Game, GameStatus, Possession } from "../../../types";
+import {
+  Game,
+  GameStatus,
+  Possession,
+  ScoringConversion,
+} from "../../../types";
 
 // When a live game gets a highlighted border -- frontend display config, same
 // reasoning as GamesCard's WEATHER_THRESHOLDS (a judgment call likely to be
@@ -371,4 +376,32 @@ export const pickTally = (picks: { game: Game; side: Side }[]): string => {
   return TALLY_ORDER.filter(([state]) => counts.has(state))
     .map(([state, word]) => `${counts.get(state)} ${word}`)
     .join(" · ");
+};
+
+// The try after a touchdown, as a short tag on its scoring play. A made
+// extra point is the usual case and gets no tag; so does a try that isn't
+// on record yet (or never happened), which the feed sends as null.
+export const conversionLabel = (
+  conversion: ScoringConversion | null | undefined
+): string | null => {
+  if (!conversion) return null;
+  if (conversion.type === "two_point") {
+    return conversion.good ? "2-pt good" : "2-pt failed";
+  }
+  if (conversion.type !== "kick" || conversion.good) return null;
+  return /block/i.test(conversion.text ?? "") ? "XP blocked" : "XP missed";
+};
+
+// For the live card: the latest score, but only when it was a touchdown
+// whose try was anything but a made kick -- the one time the score alone
+// (6-0, 8-0) leaves a question. Gone again at the next score.
+export const lastScoreNote = (
+  game: Game
+): { abbr: string; text: string } | null => {
+  const play = game.scoring_plays?.at(-1);
+  const label = conversionLabel(play?.conversion);
+  if (!play || !label) return null;
+  const team =
+    play.team_id === game.home_team.id ? game.home_team : game.away_team;
+  return { abbr: team.abbr, text: `touchdown, ${label}` };
 };

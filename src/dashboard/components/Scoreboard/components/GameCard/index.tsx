@@ -9,6 +9,7 @@ import {
   hasStarted,
   highlightBorder,
   isLiveStatus,
+  lastScoreNote,
   Side,
   teamLineText,
   userPickSide,
@@ -80,8 +81,9 @@ const Situation = ({ game }: { game: Game }) => {
         : { abbr: game.away_team.abbr, pct: wp.away }
       : null;
   const weather = live.weather;
+  const lastScore = lastScoreNote(game);
 
-  if (!inProgress && !lastPlay) return null;
+  if (!inProgress && !lastPlay && !lastScore) return null;
   return (
     <div className={styles.situation}>
       {inProgress && (
@@ -89,6 +91,12 @@ const Situation = ({ game }: { game: Game }) => {
           <DownDistance game={game} />
           <FieldStrip game={game} />
         </>
+      )}
+      {lastScore && (
+        <div>
+          <span className={styles.lastPlayLabel}>Last score</span>
+          {lastScore.abbr} {lastScore.text}
+        </div>
       )}
       {lastPlay && (
         <div>

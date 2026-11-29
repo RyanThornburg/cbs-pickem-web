@@ -136,6 +136,16 @@ export interface GameLeaders {
   away: TeamLeaders;
 }
 
+// A touchdown's extra point or two-point try. On the play it is null until
+// ESPN reports the try (a minute or two), and for good when there was none
+// (an overtime winner, a touchdown as time expired): null never means
+// "missed", that is `good: false`. Missing on keys from before 2026-11-29.
+export interface ScoringConversion {
+  type: "kick" | "two_point";
+  good: boolean;
+  text: string | null; // ESPN's wording, "Evan McPherson PAT Failed"
+}
+
 // Chronological -- sort by array position, never by clock (null on ~15%).
 export interface ScoringPlay {
   quarter: number; // 5 = OT
@@ -143,6 +153,7 @@ export interface ScoringPlay {
   team_id: number;
   type: string; // TD, FG, SF/Safety, 2PTC -- plus rare odd values
   description: string;
+  conversion?: ScoringConversion | null;
   player_name: string | null;
   home_score: number; // score after this play
   away_score: number;

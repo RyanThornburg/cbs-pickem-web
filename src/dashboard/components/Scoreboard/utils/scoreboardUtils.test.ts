@@ -1,5 +1,7 @@
-import { Game, GameStatus, Possession } from "../../../types";
+import { Game, GameStatus, Possession, ScoringPlay } from "../../../types";
 import {
+  conversionLabel,
+  lastScoreNote,
   getBallSpot,
   formatPts,
   getCover,
@@ -417,5 +419,103 @@ describe("teamLineText", () => {
   it("leaves away blank without a total", () => {
     expect(teamLineText(game(), "away")).toBe("");
     expect(teamLineText(game(), "away", null)).toBe("");
+  });
+});
+
+describe("conversionLabel", () => {
+  it("says nothing for a made extra point", () => {
+    expect(
+      conversionLabel({ type: "kick", good: true, text: "Chris Boswell Kick" })
+    ).toBeNull();
+  });
+
+  it("says nothing while the try isn't on record", () => {
+    expect(conversionLabel(null)).toBeNull();
+    expect(conversionLabel(undefined)).toBeNull();
+  });
+
+  it("tells a missed extra point from a blocked one", () => {
+    expect(
+      conversionLabel({
+        type: "kick",
+        good: false,
+        text: "Evan McPherson PAT Failed",
+      })
+    ).toBe("XP missed");
+    expect(
+      conversionLabel({
+        type: "kick",
+        good: false,
+        text: "Drew Stevens PAT blocked",
+      })
+    ).toBe("XP blocked");
+    expect(conversionLabel({ type: "kick", good: false, text: null })).toBe(
+      "XP missed"
+    );
+  });
+
+  it("always names a two-point try", () => {
+    expect(
+      conversionLabel({
+        type: "two_point",
+        good: true,
+        text: "Caleb Williams Run for Two-Point Conversion",
+      })
+    ).toBe("2-pt good");
+    expect(
+      conversionLabel({
+        type: "two_point",
+        good: false,
+        text: "Two-Point Pass Conversion Failed",
+      })
+    ).toBe("2-pt failed");
+  });
+});
+
+describe("lastScoreNote", () => {
+  const td = (
+    team_id: number,
+    conversion: ScoringPlay["conversion"]
+  ): ScoringPlay => ({
+    quarter: 1,
+    clock: "9:04",
+    team_id,
+    type: "TD",
+    description: "A 5 Yd Rush",
+    conversion,
+    player_name: null,
+    home_score: 6,
+    away_score: 0,
+  });
+  const missed = { type: "kick", good: false, text: "PAT Failed" } as const;
+  const made = { type: "kick", good: true, text: "Kick" } as const;
+
+  it("names the scoring team and the try", () => {
+    expect(lastScoreNote(game({ scoring_plays: [td(10, missed)] }))).toEqual({
+      abbr: "TB",
+      text: "touchdown, XP missed",
+    });
+    expect(
+      lastScoreNote(
+        game({
+          scoring_plays: [
+            td(20, { type: "two_point", good: true, text: "Run" }),
+          ],
+        })
+      )
+    ).toEqual({ abbr: "MIN", text: "touchdown, 2-pt good" });
+  });
+
+  it("is quiet after a made kick, an unreported try, or no score", () => {
+    expect(lastScoreNote(game({ scoring_plays: [td(10, made)] }))).toBeNull();
+    expect(lastScoreNote(game({ scoring_plays: [td(10, null)] }))).toBeNull();
+    expect(lastScoreNote(game({ scoring_plays: [] }))).toBeNull();
+    expect(lastScoreNote(game())).toBeNull();
+  });
+
+  it("goes away at the next score", () => {
+    expect(
+      lastScoreNote(game({ scoring_plays: [td(10, missed), td(20, made)] }))
+    ).toBeNull();
   });
 });
