@@ -1,0 +1,72 @@
+/* The survey strip above the header (index.tsx). Pale brand blue so it
+   reads as a note from the pool, not a warning. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--brand-100);
+  border-radius: var(--radius);
+  background-color: var(--brand-50);
+  color: var(--text);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.43;
+}
+
+.lead {
+  font-weight: 600;
+}
+
+/* Phones keep it to one short line. */
+.short {
+  color: var(--text-muted);
+}
+@media (max-width: 599.95px) {
+  .long {
+    display: none;
+  }
+}
+@media (min-width: 600px) {
+  .short {
+    display: none;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--brand-700);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.linkIcon {
+  font-size: 16px;
+}
+
+.dismiss {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}

@@ -53,6 +53,7 @@ import { UserGamePicksStack } from "./UsersTable/UserPickStack";
 import { useMoneyStandings } from "./UsersTable/useMoneyStandings";
 import { ordinal } from "../helper";
 import { PhoneTabBar } from "./PhoneTabBar";
+import SurveyBanner from "./SurveyBanner";
 import RecapStrip from "./Recap/RecapStrip";
 import SegmentLeaders from "./Leaders/SegmentLeaders";
 import { shownSegment } from "../utils/payPeriods";
@@ -470,6 +471,7 @@ export default function MainGrid() {
           >
             Skip to content
           </a>
+          {activeTab !== ADMIN_TAB && <SurveyBanner />}
           {/* Desktop: a small site name, then the week's picks, the Week
               pill and the player card (place, score, money lines). Phones
               drop the visible site name (the browser tab carries it) and
