@@ -261,9 +261,7 @@ export default function StandingsView({
             <tr>
               {columns.map((column) => {
                 const canSort =
-                  sortable &&
-                  column.key !== "team" &&
-                  column.key !== "streak";
+                  sortable && column.key !== "team" && column.key !== "streak";
                 return (
                   <th
                     key={column.key}
@@ -305,8 +303,7 @@ export default function StandingsView({
           </thead>
           <tbody>
             {rows.map((row, index) => {
-              const prevSeed =
-                index > 0 ? (rows[index - 1].seed ?? 99) : 0;
+              const prevSeed = index > 0 ? (rows[index - 1].seed ?? 99) : 0;
               const curSeed = row.seed ?? 99;
               const showCutoff =
                 isConfTable &&
@@ -321,10 +318,7 @@ export default function StandingsView({
               return (
                 <Fragment key={row.team.id}>
                   {showCutoff && (
-                    <tr
-                      className={styles.cutoffRow}
-                      aria-hidden="true"
-                    >
+                    <tr className={styles.cutoffRow} aria-hidden="true">
                       <td
                         colSpan={columns.length}
                         className={styles.cutoffCell}
@@ -354,14 +348,11 @@ export default function StandingsView({
                           column.pool && styles.poolCell
                         )}
                       >
-                        {(ranked || isConfTable) &&
-                          column.key === "team" && (
-                            <span className={styles.rank}>
-                              {isConfTable
-                                ? (row.seed ?? "–")
-                                : index + 1}
-                            </span>
-                          )}
+                        {(ranked || isConfTable) && column.key === "team" && (
+                          <span className={styles.rank}>
+                            {isConfTable ? (row.seed ?? "–") : index + 1}
+                          </span>
+                        )}
                         {cell(column, row)}
                         {isDivWinner &&
                           column.key === "team" &&
