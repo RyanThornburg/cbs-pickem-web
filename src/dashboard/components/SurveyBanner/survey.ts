@@ -3,6 +3,7 @@ import { PublicSurvey } from "../../types";
 // The survey banner's rules. The survey itself (link, on/off, end time) is
 // set on Admin › Survey and served by /api/survey.
 
+// In sessionStorage: a dismissal lasts for this visit only.
 export const SURVEY_DISMISSED_KEY = "surveyDismissed";
 // The last survey /api/survey served, so the banner can show on first paint
 // instead of pushing the header down when the request lands.

@@ -1106,7 +1106,7 @@ export interface WeekRecap {
 // The site-wide survey strip's settings, stored by the Worker in its own
 // namespace (worker/survey.ts). The public route serves only an active one.
 export interface PublicSurvey {
-  // Changes with the link; a dismissal is remembered per id.
+  // Changes with the link. A dismissal (for one visit) is kept per id.
   id: string;
   url: string;
   ends_at: string | null;

@@ -5,9 +5,9 @@
 export const SURVEY_KEY = "survey";
 
 export interface SurveyConfig {
-  // Changes whenever the link does. The banner remembers a dismissal by id,
-  // so a new survey shows again for people who closed the last one, while
-  // turning the same one off and on (or moving its end) doesn't.
+  // Changes whenever the link does. The banner keeps a dismissal (for the
+  // rest of that visit) by id, so a new survey shows at once even to someone
+  // who just closed the last one.
   id: string;
   url: string;
   enabled: boolean;

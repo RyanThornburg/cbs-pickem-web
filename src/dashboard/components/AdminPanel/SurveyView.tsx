@@ -58,8 +58,6 @@ export default function SurveyView({ viewSwitch }: { viewSwitch: ReactNode }) {
   const problem = urlProblem(draft);
   const warning = endWarning(draft, now);
   const unchanged = config !== undefined && sameAsSaved(draft, config);
-  const linkChanged =
-    !!config?.url && draft.url.trim() !== "" && draft.url.trim() !== config.url;
 
   const update = (patch: Partial<SurveyDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -156,9 +154,7 @@ export default function SurveyView({ viewSwitch }: { viewSwitch: ReactNode }) {
                 helperText={
                   problem && draft.url.trim() !== ""
                     ? problem
-                    : linkChanged
-                      ? "A new link shows the banner again to everyone, including people who closed the last one."
-                      : "Closing the banner or opening the survey hides it for that person until the link changes."
+                    : "Closing the banner or opening the survey hides it until that person's next visit."
                 }
                 inputProps={{ maxLength: 500 }}
                 className={styles.urlField}

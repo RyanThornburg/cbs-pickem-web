@@ -11,23 +11,27 @@ import {
 } from "./survey";
 import styles from "./SurveyBanner.module.css";
 
-const storage = {
+// localStorage keeps the last survey between visits; sessionStorage keeps a
+// dismissal for this visit only (until the tab closes).
+const store = (area: () => Storage) => ({
   get: (key: string) => {
     try {
-      return localStorage.getItem(key);
+      return area().getItem(key);
     } catch {
       return null;
     }
   },
   set: (key: string, value: string | null) => {
     try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      if (value === null) area().removeItem(key);
+      else area().setItem(key, value);
     } catch {
       // Private mode etc.: it just isn't remembered.
     }
   },
-};
+});
+const saved = store(() => localStorage);
+const thisVisit = store(() => sessionStorage);
 
 // The strip itself. Admin › Survey shows it as a preview, without
 // `onDismiss`, so its close button does nothing there.
@@ -72,23 +76,25 @@ export function SurveyStrip({
 }
 
 // A slim strip above the header linking to the survey set on Admin ›
-// Survey. Closing it or opening the survey hides it for good on this
-// browser (per survey id, so a new survey shows again).
+// Survey. Closing it or opening the survey hides it for the rest of this
+// visit; it shows again on the next one.
 export default function SurveyBanner() {
   const [survey, setSurvey] = useState(() =>
-    parseCachedSurvey(storage.get(SURVEY_CACHE_KEY))
+    parseCachedSurvey(saved.get(SURVEY_CACHE_KEY))
   );
   const [dismissedId, setDismissedId] = useState(() =>
-    storage.get(SURVEY_DISMISSED_KEY)
+    thisVisit.get(SURVEY_DISMISSED_KEY)
   );
 
   useEffect(() => {
+    // Dismissals used to last for good, in localStorage; drop the old one.
+    saved.set(SURVEY_DISMISSED_KEY, null);
     let cancelled = false;
     GetActiveSurvey().then(
       (latest) => {
         if (cancelled) return;
         setSurvey(latest);
-        storage.set(SURVEY_CACHE_KEY, latest ? JSON.stringify(latest) : null);
+        saved.set(SURVEY_CACHE_KEY, latest ? JSON.stringify(latest) : null);
       },
       // Can't reach it: keep whatever the cache said.
       () => {}
@@ -104,7 +110,7 @@ export default function SurveyBanner() {
 
   const dismiss = () => {
     setDismissedId(survey.id);
-    storage.set(SURVEY_DISMISSED_KEY, survey.id);
+    thisVisit.set(SURVEY_DISMISSED_KEY, survey.id);
   };
 
   return <SurveyStrip url={survey.url} onTake={dismiss} onDismiss={dismiss} />;
