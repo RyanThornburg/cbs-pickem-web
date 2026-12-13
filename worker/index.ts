@@ -6,6 +6,12 @@ import {
   savePayment,
   savePayout,
 } from "./roster.ts";
+import {
+  activeSurvey,
+  parseSurveyInput,
+  readSurvey,
+  saveSurvey,
+} from "./survey.ts";
 
 const WEEK_RESOURCE_PATTERN =
   /^\/api\/weeks\/(\d+)\/(\d+)\/(games|leaderboard|odds|trends|recap)$/;
@@ -43,6 +49,15 @@ export default {
 
       if (pathname === "/api/meta") {
         return await respondWithKvJson(env, "meta:current");
+      }
+
+      // The survey banner's settings, only while a survey is showing. A
+      // short browser cache: every page load asks.
+      if (pathname === "/api/survey") {
+        const survey = activeSurvey(await readSurvey(env.ALERT_KV));
+        return jsonResponse({ survey }, 200, {
+          "cache-control": "public, max-age=60",
+        });
       }
 
       if (pathname === "/api/historical") {
@@ -130,6 +145,18 @@ async function handleAdmin(
     return await respondWithKvJson(env, "meta:admin", NO_STORE);
   }
 
+  if (pathname === "/api/admin/survey") {
+    if (request.method === "GET") {
+      return jsonResponse(
+        { survey: await readSurvey(env.ALERT_KV) },
+        200,
+        NO_STORE
+      );
+    }
+    if (request.method === "PUT") return await handleSurveyWrite(request, env);
+    return notFound(NO_STORE);
+  }
+
   const rosterMatch = pathname.match(ROSTER_PATTERN);
   if (rosterMatch && request.method === "GET") {
     const roster = await buildRoster(env.PICKEM_KV, Number(rosterMatch[1]));
@@ -175,22 +202,16 @@ async function handleRosterWrite(
     periodKey,
   }: { season: number; userId: number; periodKey?: string }
 ): Promise<Response> {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return jsonResponse({ error: "forbidden" }, 403, NO_STORE);
-  }
+  const forbidden = checkOrigin(request);
+  if (forbidden) return forbidden;
 
   let payment = null;
   if (request.method === "PUT") {
-    if (!request.headers.get("content-type")?.startsWith("application/json")) {
-      return jsonResponse({ error: "expected JSON" }, 415, NO_STORE);
-    }
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonResponse({ error: "body isn't valid JSON" }, 400, NO_STORE);
-    }
-    const parsed = parsePayment(body, { cents: periodKey !== undefined });
+    const body = await readJsonBody(request);
+    if (body instanceof Response) return body;
+    const parsed = parsePayment(body.value, {
+      cents: periodKey !== undefined,
+    });
     if (typeof parsed === "string") {
       return jsonResponse({ error: parsed }, 400, NO_STORE);
     }
@@ -212,6 +233,54 @@ async function handleRosterWrite(
     })
   );
   return jsonResponse(roster, 200, NO_STORE);
+}
+
+// Saves the survey banner's settings (Admin › Survey), with the same
+// Origin and JSON checks as a roster write, and answers with what's stored.
+async function handleSurveyWrite(
+  request: Request,
+  env: Env
+): Promise<Response> {
+  const forbidden = checkOrigin(request);
+  if (forbidden) return forbidden;
+  const body = await readJsonBody(request);
+  if (body instanceof Response) return body;
+  const input = parseSurveyInput(body.value);
+  if (typeof input === "string") {
+    return jsonResponse({ error: input }, 400, NO_STORE);
+  }
+  const survey = await saveSurvey(env.ALERT_KV, input);
+  console.log(
+    JSON.stringify({
+      message: "survey saved",
+      enabled: survey.enabled,
+      ends_at: survey.ends_at,
+    })
+  );
+  return jsonResponse({ survey }, 200, NO_STORE);
+}
+
+// On top of the Access check, every write must come from this site's own
+// page (Origin)...
+function checkOrigin(request: Request): Response | null {
+  if (request.headers.get("origin") !== new URL(request.url).origin) {
+    return jsonResponse({ error: "forbidden" }, 403, NO_STORE);
+  }
+  return null;
+}
+
+// ...and carry a JSON body, which a plain cross-site form can't send.
+async function readJsonBody(
+  request: Request
+): Promise<{ value: unknown } | Response> {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+    return jsonResponse({ error: "expected JSON" }, 415, NO_STORE);
+  }
+  try {
+    return { value: await request.json() };
+  } catch {
+    return jsonResponse({ error: "body isn't valid JSON" }, 400, NO_STORE);
+  }
 }
 
 // For admin responses (never cached by the browser or the edge) and live
