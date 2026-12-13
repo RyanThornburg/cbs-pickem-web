@@ -43,6 +43,7 @@ import { AdminAlert, AlertSeverity } from "./AdminAlert";
 import EventsCard, { LastSeenCell } from "./EventsCard";
 import RosterView from "./RosterView";
 import PayoutsView from "./PayoutsView";
+import SurveyView from "./SurveyView";
 import TaskCard, { TaskRun } from "./TaskCard";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
@@ -384,10 +385,10 @@ const liveSinceOf = (games: Game[]): number | null => {
   return kickoffs.length ? Math.min(...kickoffs) : null;
 };
 
-// Pipeline status (the default), the Roster or Payouts, switched in
-// ?view=roster / ?view=payouts. Each view mounts only while shown, so the
-// pipeline poll stops on the other two.
-const VIEWS: AdminView[] = ["pipeline", "roster", "payouts"];
+// Pipeline status (the default), the Roster, Payouts or the Survey banner,
+// switched in ?view=roster / ?view=payouts / ?view=survey. Each view mounts
+// only while shown, so the pipeline poll stops on the others.
+const VIEWS: AdminView[] = ["pipeline", "roster", "payouts", "survey"];
 
 export default function AdminPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -410,6 +411,7 @@ export default function AdminPanel() {
   );
   if (view === "roster") return <RosterView viewSwitch={viewSwitch} />;
   if (view === "payouts") return <PayoutsView viewSwitch={viewSwitch} />;
+  if (view === "survey") return <SurveyView viewSwitch={viewSwitch} />;
   return <PipelineView viewSwitch={viewSwitch} />;
 }
 

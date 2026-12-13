@@ -4,9 +4,9 @@ import { Icon } from "../../ui/Icon";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import styles from "./AdminControls.module.css";
 
-export type AdminView = "pipeline" | "roster" | "payouts";
+export type AdminView = "pipeline" | "roster" | "payouts" | "survey";
 
-// Pipeline, Roster or Payouts, in ?view= like the other tabs' switches.
+// Pipeline, Roster, Payouts or Survey, in ?view= like the other tabs' switches.
 export const AdminViewSwitch = ({
   view,
   onChange,
@@ -22,6 +22,7 @@ export const AdminViewSwitch = ({
       { value: "pipeline", children: "Pipeline" },
       { value: "roster", children: "Roster" },
       { value: "payouts", children: "Payouts" },
+      { value: "survey", children: "Survey" },
     ]}
   />
 );

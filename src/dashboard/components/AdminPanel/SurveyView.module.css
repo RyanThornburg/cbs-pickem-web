@@ -1,0 +1,86 @@
+/* Admin › Survey (SurveyView.tsx). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  text-align: left;
+}
+
+.status {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background-color: var(--gray-50);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.43;
+}
+.statusOn {
+  background-color: var(--brand-50);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.urlField {
+  width: 100%;
+}
+.endField {
+  width: 260px;
+  max-width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rowLabel {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saved {
+  font-size: var(--text-md);
+  color: var(--text-muted);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.66;
+  color: var(--text-muted);
+}
+
+.saveError {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.43;
+  color: var(--error);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* The strip's own top margin is for the page header; none here. */
+.preview > aside {
+  margin-top: 0;
+}
+.previewTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}

@@ -1,31 +1,42 @@
-// The survey the site-wide banner links to. To run a new one, give it a new
-// `id` (a dismissal is remembered per id, so the new one shows again for
-// everyone) and a new `endsAt`; the banner hides itself after that.
-export type Survey = {
-  id: string;
-  url: string;
-  endsAt: string; // ISO time; the banner shows until this moment
-};
+import { PublicSurvey } from "../../types";
 
-// Open through the season's end and a couple of weeks after week 18, so the
-// answers are in before next season's signups. Ends Sun Jan 17, 2027 at
-// midnight ET.
-export const SURVEY: Survey | null = {
-  id: "2026-season",
-  url: "https://forms.gle/7ik7HUdLcb8dbvzVA",
-  endsAt: "2027-01-18T05:00:00Z",
-};
+// The survey banner's rules. The survey itself (link, on/off, end time) is
+// set on Admin › Survey and served by /api/survey.
 
 export const SURVEY_DISMISSED_KEY = "surveyDismissed";
+// The last survey /api/survey served, so the banner can show on first paint
+// instead of pushing the header down when the request lands.
+export const SURVEY_CACHE_KEY = "surveyCache";
 
 export function shouldShowSurvey(
-  survey: Survey | null,
+  survey: PublicSurvey | null,
   dismissedId: string | null,
   now: Date
 ): boolean {
   if (!survey) return false;
   if (dismissedId === survey.id) return false;
-  const ends = Date.parse(survey.endsAt);
+  if (survey.ends_at === null) return true;
+  const ends = Date.parse(survey.ends_at);
   if (Number.isNaN(ends)) return false;
   return now.getTime() < ends;
+}
+
+// Reads the cached survey, dropping anything that isn't one.
+export function parseCachedSurvey(raw: string | null): PublicSurvey | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<PublicSurvey> | null;
+    if (
+      value &&
+      typeof value.id === "string" &&
+      typeof value.url === "string" &&
+      value.url.startsWith("https://") &&
+      (value.ends_at === null || typeof value.ends_at === "string")
+    ) {
+      return { id: value.id, url: value.url, ends_at: value.ends_at };
+    }
+  } catch {
+    // Not JSON.
+  }
+  return null;
 }

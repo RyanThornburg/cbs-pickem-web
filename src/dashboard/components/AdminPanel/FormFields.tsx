@@ -61,10 +61,10 @@ export function TextField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: "text" | "number" | "date";
+  type?: "text" | "number" | "date" | "url" | "datetime-local";
   error?: boolean;
   helperText?: string;
-  // Keep the label on the edge even when empty (the date field, whose
+  // Keep the label on the edge even when empty (the date fields, whose
   // empty box still shows mm/dd/yyyy).
   shrink?: boolean;
   placeholder?: string;

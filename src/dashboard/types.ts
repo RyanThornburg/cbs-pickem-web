@@ -1101,3 +1101,24 @@ export interface WeekRecap {
   // Every team on an active cover/miss streak of 3+.
   cover_streaks: RecapCoverStreak[];
 }
+
+// ---- Survey banner (GET /api/survey, GET/PUT /api/admin/survey) ----
+// The site-wide survey strip's settings, stored by the Worker in its own
+// namespace (worker/survey.ts). The public route serves only an active one.
+export interface PublicSurvey {
+  // Changes with the link; a dismissal is remembered per id.
+  id: string;
+  url: string;
+  ends_at: string | null;
+}
+
+export interface SurveyConfig extends PublicSurvey {
+  enabled: boolean;
+  updated_at: string;
+}
+
+export interface SurveyInput {
+  url: string;
+  enabled: boolean;
+  ends_at: string | null;
+}
